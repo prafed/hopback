@@ -66,7 +66,6 @@ tabback/
 └── src/
     ├── background.js   # Service worker — history tracking + hotkey handling
     ├── popup.html      # Position in history + shortcuts
-    ├── popup.html
     ├── popup.css
     └── popup.js
 ```
