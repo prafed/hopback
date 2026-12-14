@@ -1,0 +1,42 @@
+name: Release
+
+# Push a tag like v1.0.1 (bun scripts/release.ts bump patch && git push --follow-tags)
+# → validate, zip, upload to the Chrome Web Store, submit for review, attach zip to a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      staged:
+        description: "Stage only: approved build waits for you to press Publish in the dashboard"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: chrome-web-store
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Build and validate
+        run: bun scripts/release.ts build
+
+      - name: Upload and submit for review
+        run: bun scripts/release.ts publish $STAGED_FLAG
+        env:
+          STAGED_FLAG: ${{ inputs.staged && '--staged' || '' }}
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+
+      - name: GitHub release
+        if: github.ref_type == 'tag'
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "TabBack $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
