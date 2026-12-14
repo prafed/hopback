@@ -4,7 +4,6 @@
   "version": "1.0.0",
   "description": "Navigate backwards and forwards through your tab history with keyboard shortcuts.",
   "permissions": [
-    "tabs",
     "storage"
   ],
   "background": {

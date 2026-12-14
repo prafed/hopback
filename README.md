@@ -12,10 +12,11 @@ browser back/forward but for tabs.
 
 ## Behaviour
 
-- History is per-window, up to 50 entries
-- Clicking a tab manually while mid-history truncates forward history and appends the new visit (same model as browser
-  navigation)
+- History is per-window: your 10 most recently used tabs, each listed once
+- Switching to a tab that is already in history moves it to the most recent spot instead of adding a duplicate
 - Hotkey navigation moves a pointer through history — it does not create new history entries
+- If you go back with the hotkey and then switch tabs by hand, the tab you went back to counts as used, so Back
+  returns you to it
 - Closing a tab removes it from history; pointer adjusts accordingly
 - History is cleared when the browser closes (uses session storage)
 
@@ -48,8 +49,8 @@ To change: open `chrome://extensions/shortcuts` or click the settings icon in th
 
 ## Permissions
 
-- `tabs` — required to detect tab switches and read tab titles/favicons for the popup
-- `storage` — persists history across service worker restarts within a session
+- `storage` — persists history across service worker restarts within a session (the only permission; tab switches
+  and hotkeys need none)
 
 No network access. No data leaves your browser.
 
@@ -64,6 +65,7 @@ tabback/
 │   └── icon128.png
 └── src/
     ├── background.js   # Service worker — history tracking + hotkey handling
+    ├── popup.html      # Position in history + shortcuts
     ├── popup.html
     ├── popup.css
     └── popup.js
