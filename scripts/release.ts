@@ -90,6 +90,13 @@ function validate(m: Manifest) {
     }
   }
 
+  // The extension promises no network access: nothing packaged may load remote fonts, styles or scripts.
+  const remoteLoad = /@import\s+url\(\s*["']?https?:|url\(\s*["']?https?:|<(?:script|link)[^>]+(?:src|href)="https?:|\bfetch\(|XMLHttpRequest/;
+  for (const file of new Bun.Glob("src/**/*.{css,js,html}").scanSync(ROOT)) {
+    const line = readFileSync(join(ROOT, file), "utf8").split("\n").findIndex((l) => remoteLoad.test(l));
+    if (line !== -1) errors.push(`${file}:${line + 1} loads something from the network`);
+  }
+
   // A tag build must ship exactly the version it is tagged with.
   if (process.env.GITHUB_REF_TYPE === "tag") {
     const tag = process.env.GITHUB_REF_NAME ?? "";
