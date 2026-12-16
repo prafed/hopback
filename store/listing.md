@@ -24,7 +24,7 @@ Private by design:
 • No network requests, no account, no tracking
 • The list is cleared when you close Chrome
 
-Hopback is free and open source: https://github.com/prafed/tabback
+Hopback is free and open source: https://github.com/prafed/hopback
 ```
 
 ## Settings
@@ -32,8 +32,8 @@ Hopback is free and open source: https://github.com/prafed/tabback
 | Dashboard field | Value                                                                                             |
 | --------------- | ------------------------------------------------------------------------------------------------- |
 | Category        | Functionality & UI (was Tools, which Google describes as "tools that don't fit into other categories") |
-| Homepage URL    | https://github.com/prafed/tabback                                                                 |
-| Support URL     | https://github.com/prafed/tabback/issues                                                          |
+| Homepage URL    | https://github.com/prafed/hopback                                                                 |
+| Support URL     | https://github.com/prafed/hopback/issues                                                          |
 | Official URL    | A site verified in Google Search Console. Verified identity is needed for the Established Publisher badge |
 
 ## Images
