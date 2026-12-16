@@ -40,10 +40,10 @@ Default bindings — designed to be used **one-handed** (left hand) while keepin
 
 | Action           | Shortcut |
 | ---------------- | -------- |
-| Navigate Back    | `Alt+A`  |
-| Navigate Forward | `Alt+S`  |
+| Navigate Back    | `Alt+S`  |
+| Navigate Forward | `Alt+D`  |
 
-`A` and `S` sit on the home row, reachable with no stretch.
+`S` and `D` sit on the home row, reachable with no stretch. On a Mac, `Alt` is the Option key.
 
 To change: open `chrome://extensions/shortcuts` or click the settings icon in the popup.
 

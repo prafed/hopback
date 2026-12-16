@@ -20,13 +20,13 @@
   "commands": {
     "navigate-back": {
       "suggested_key": {
-        "default": "Alt+A"
+        "default": "Alt+S"
       },
       "description": "Navigate to previous tab in history"
     },
     "navigate-forward": {
       "suggested_key": {
-        "default": "Alt+S"
+        "default": "Alt+D"
       },
       "description": "Navigate to next tab in history"
     }
