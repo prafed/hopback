@@ -1,5 +1,5 @@
 /**
- * TabBack - Optimized Background Service Worker (MV3)
+ * Hopback - Optimized Background Service Worker (MV3)
  * Fixes: Race conditions, Orphaned Window Leaks, and IPC Flooding.
  */
 

@@ -1,8 +1,10 @@
-# TabBack
+# Hopback
 
 Back and forward, for your tabs. Press `Alt+A` to return to the tab you were just on and `Alt+S` to go forward again.
 
-**[Add to Chrome](https://chromewebstore.google.com/detail/tabback/hagdcmjkenmgcanhfondcknnkjlbngid)**
+Hopback was called TabBack before version 1.1.0.
+
+**[Add to Chrome](https://chromewebstore.google.com/detail/hagdcmjkenmgcanhfondcknnkjlbngid)**
 
 ![Pressing Alt+A jumps from the Budget tab back to the Inbox tab](store/screenshot-1.png)
 
@@ -26,8 +28,8 @@ or open `chrome://extensions/shortcuts`.
 
 ## Privacy
 
-TabBack asks for one permission, `storage`, which keeps the list while Chrome is open. The list holds tab ID numbers only.
-TabBack can't read page titles or addresses, and it makes no network requests.
+Hopback asks for one permission, `storage`, which keeps the list while Chrome is open. The list holds tab ID numbers only.
+Hopback can't read page titles or addresses, and it makes no network requests.
 
 ## Run it from source
 

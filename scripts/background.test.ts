@@ -62,7 +62,7 @@ function fakeChrome() {
       tabs.delete(id);
       await fire("tabs.onRemoved", id, { windowId: WIN, isWindowClosing: false });
     },
-    /** Tab vanished without TabBack hearing about it (e.g. worker was asleep). */
+    /** Tab vanished without Hopback hearing about it (e.g. worker was asleep). */
     vanish: (id: number) => tabs.delete(id),
     state: () => store.windowHistories?.[WIN] as { history: number[]; pointer: number },
     active: () => active,

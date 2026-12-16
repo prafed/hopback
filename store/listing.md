@@ -1,12 +1,14 @@
 # Chrome Web Store listing
 
-Text to paste into the developer dashboard. The summary comes from `description` in `manifest.json`, so it updates with
-each release.
+Text to paste into the developer dashboard. The name and summary come from `manifest.json`, so they update with each
+release.
 
 ## Description
 
 ```
 Press Alt+A to return to the tab you were just on, and Alt+S to go forward again. It works like the back and forward buttons, but across your open tabs. On a Mac, use Option instead of Alt.
+
+Hopback works without access to any website, so it can't see the pages you visit.
 
 Handy when you're comparing pages, copying between documents, or lost in a row of 30 tabs.
 
@@ -18,12 +20,21 @@ What you get:
 
 Private by design:
 • One permission, storage, to keep the list while Chrome is open
-• It can't read page titles or addresses
+• No access to page titles, addresses or content
 • No network requests, no account, no tracking
 • The list is cleared when you close Chrome
 
-TabBack is free and open source: https://github.com/prafed/tabback
+Hopback is free and open source: https://github.com/prafed/tabback
 ```
+
+## Settings
+
+| Dashboard field | Value                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| Category        | Functionality & UI (was Tools, which Google describes as "tools that don't fit into other categories") |
+| Homepage URL    | https://github.com/prafed/tabback                                                                 |
+| Support URL     | https://github.com/prafed/tabback/issues                                                          |
+| Official URL    | A site verified in Google Search Console. Verified identity is needed for the Established Publisher badge |
 
 ## Images
 

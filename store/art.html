@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>TabBack store art</title>
+<title>Hopback store art</title>
 <!-- Source for the store images. Render with: bun store/render.ts -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=block">
 <style>
@@ -52,19 +52,20 @@ if(scene==='recent'){
   add(`<p class="sub" style="left:72px;top:704px">Oldest</p><p class="sub" style="right:72px;top:704px">Most recent</p>`)
 }
 if(scene==='popup'){
-  text(72,150,500,'See where you are at a glance','Change the shortcuts whenever you like.<br><br>TabBack can’t read page titles or addresses, and makes no network requests.',28)
+  text(72,150,500,'See where you are at a glance','Change the shortcuts whenever you like.<br><br>Hopback can’t read page titles or addresses, and makes no network requests.',28)
   const z=1.9; add(`<div style="${box(600,104,320*z,312*z)}border-radius:26px;overflow:hidden;box-shadow:0 18px 0 var(--deep)"><iframe src="${new URLSearchParams(location.search).get('popup')}" style="transform:scale(${z})"></iframe></div>`)
 }
 if(scene==='tile'){ // 440x280, no text
   add(`<svg>${[26,160,294].map((x,i)=>tile(x,170,120,110,18,i?'#11131b':'#fff')).join('')}${hop(354,86,160,132,15)}</svg>`)
 }
 if(scene==='marquee'){ // 1400x560
-  text(90,170,560,'TabBack','Back and forward, for your tabs',18)
+  text(90,170,560,'Hopback','Back and forward, for your tabs',18)
   add(`<svg>${[640,890,1140].map((x,i)=>tile(x,350,224,210,32,i?'#11131b':'#fff')).join('')}${hop(1252,752,332,250,26)}</svg>`)
 }
-if(scene==='icon'){ // 128x128: 96px square, 16px clear margin
+if(scene==='icon'){ // 128 keeps the 16px clear margin Google asks for; smaller sizes fill the square
+  const px=+new URLSearchParams(location.search).get('px')
   document.body.style.background='transparent'
-  add(`<svg viewBox="0 0 128 128" style="width:128px;height:128px"><rect x="16" y="16" width="96" height="96" rx="22" fill="#2c5cf0"/><path d="M89 86 V67 C89 45 51 43 50 66" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M33 64 L50 86 L67 64 Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`)
+  add(`<svg viewBox="${px===128?'0 0 128 128':'16 16 96 96'}" style="width:${px}px;height:${px}px"><rect x="16" y="16" width="96" height="96" rx="22" fill="#2c5cf0"/><path d="M89 86 V67 C89 45 51 43 50 66" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M33 64 L50 86 L67 64 Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`)
 }
 document.body.insertAdjacentHTML('beforeend',out.join(''))
 </script>

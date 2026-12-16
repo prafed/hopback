@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * TabBack release tool — build, validate and publish to the Chrome Web Store (API v2).
+ * Hopback release tool — build, validate and publish to the Chrome Web Store (API v2).
  * Dev tooling only: the extension itself still has no build step and no dependencies.
  *
  *   bun scripts/release.ts build              validate manifest + zip into dist/
@@ -32,7 +32,7 @@ function readManifest(): Manifest {
 }
 
 function zipPath(version: string) {
-  return join(DIST, `tabback-${version}.zip`);
+  return join(DIST, `hopback-${version}.zip`);
 }
 
 /** Chrome versions are 1-4 dot-separated integers, each 0-65535. */
@@ -129,7 +129,7 @@ function bump(level: string) {
   m.version = next;
   writeFileSync(join(ROOT, "manifest.json"), JSON.stringify(m, null, 2) + "\n");
   run(["git", "commit", "-q", "-am", `Release v${next}`]);
-  run(["git", "tag", "-a", `v${next}`, "-m", `TabBack v${next}`]);
+  run(["git", "tag", "-a", `v${next}`, "-m", `Hopback v${next}`]);
   console.log(`✓ v${next} committed and tagged. Ship it with:  git push --follow-tags`);
 }
 
@@ -206,7 +206,7 @@ async function publish(staged: boolean) {
   if (pub.warningInfo) console.log(`⚠ warnings: ${JSON.stringify(pub.warningInfo)}`);
 
   if (process.env.GITHUB_STEP_SUMMARY) {
-    writeFileSync(process.env.GITHUB_STEP_SUMMARY, `### TabBack v${version}\nSubmitted to the Chrome Web Store: **${pub.state}**\n`, {
+    writeFileSync(process.env.GITHUB_STEP_SUMMARY, `### Hopback v${version}\nSubmitted to the Chrome Web Store: **${pub.state}**\n`, {
       flag: "a",
     });
   }

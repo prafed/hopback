@@ -24,7 +24,7 @@ document.getElementById('openShortcutsBtn').addEventListener('click', () => {
 // ─── Position ────────────────────────────────────────────────────────────────
 
 function renderPosition({ length, pointer, max }) {
-  aboutText.textContent = `TabBack v${chrome.runtime.getManifest().version} · last ${max} tabs per window`;
+  aboutText.textContent = `Hopback v${chrome.runtime.getManifest().version} · last ${max} tabs per window`;
 
   const fragment = document.createDocumentFragment();
   for (let i = 0; i < max; i++) {
