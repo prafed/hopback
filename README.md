@@ -1,98 +1,72 @@
 # TabBack
 
-A Chrome extension that gives you browser-style back/forward navigation for your tabs.
+Back and forward, for your tabs. Press `Alt+A` to return to the tab you were just on and `Alt+S` to go forward again.
 
-## What it does
+**[Add to Chrome](https://chromewebstore.google.com/detail/tabback/hagdcmjkenmgcanhfondcknnkjlbngid)**
 
-Chrome doesn't have a concept of tab visit history — if you're deep in a multi-tab workflow and want to retrace your
-steps, you're out of luck. TabBack fixes that.
+![Pressing Alt+A jumps from the Budget tab back to the Inbox tab](store/screenshot-1.png)
 
-It tracks the order you visit tabs and lets you navigate through that history with keyboard shortcuts, exactly like
-browser back/forward but for tabs.
+## Shortcuts
 
-## Behaviour
+| Action  | Windows, Linux, ChromeOS | Mac        |
+| ------- | ------------------------ | ---------- |
+| Back    | `Alt+A`                  | `Option+A` |
+| Forward | `Alt+S`                  | `Option+S` |
 
-- History is per-window: your 10 most recently used tabs, each listed once
-- Switching to a tab that is already in history moves it to the most recent spot instead of adding a duplicate
-- Hotkey navigation moves a pointer through history — it does not create new history entries
-- If you go back with the hotkey and then switch tabs by hand, the tab you went back to counts as used, so Back
-  returns you to it
-- Closing a tab removes it from history; pointer adjusts accordingly
-- History is cleared when the browser closes (uses session storage)
+Both work with your left hand while the right stays on the mouse. To change them, click **Change shortcuts** in the popup
+or open `chrome://extensions/shortcuts`.
 
-## Installation
+## How it works
 
-### From Chrome Web Store
+- Each window remembers its 10 most recently used tabs, and each tab appears once.
+- Clicking a tab that is already in the list moves it to the most recent spot.
+- The shortcuts move you through the list without changing its order.
+- If you go back and then click another tab, the tab you went back to counts as used. Pressing Back returns you to it.
+- Closing a tab removes it from the list. Closing Chrome clears everything.
 
-_Coming soon._
+## Privacy
 
-### Manual (Developer Mode)
+TabBack asks for one permission, `storage`, which keeps the list while Chrome is open. The list holds tab ID numbers only.
+TabBack can't read page titles or addresses, and it makes no network requests.
 
-1. Clone this repo
-2. Go to `chrome://extensions`
-3. Enable **Developer mode** (top right)
-4. Click **Load unpacked**
-5. Select the repo folder
+## Run it from source
 
-## Keyboard Shortcuts
+1. Clone this repo.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and pick the repo folder.
 
-Default bindings — designed to be used **one-handed** (left hand) while keeping your right hand on the mouse:
+The extension is plain JavaScript with no dependencies and no build step. The scripts below need [Bun](https://bun.sh).
 
-| Action           | Shortcut |
-| ---------------- | -------- |
-| Navigate Back    | `Alt+A`  |
-| Navigate Forward | `Alt+S`  |
-
-`A` and `S` sit on the home row, reachable with no stretch. On a Mac, `Alt` is the Option key.
-
-To change: open `chrome://extensions/shortcuts` or click **Change shortcuts** in the popup.
-
-## Permissions
-
-- `storage` — persists history across service worker restarts within a session (the only permission; tab switches
-  and hotkeys need none)
-
-No network access. No data leaves your browser.
-
-## Development
+| Path                    | What it is                                                      |
+| ----------------------- | --------------------------------------------------------------- |
+| `src/background.js`     | The tab list and the shortcuts                                  |
+| `src/popup.*`           | The popup: your position in the list and your shortcuts         |
+| `scripts/`              | Tests and the release tool                                      |
+| `store/`                | Chrome Web Store text and images (not shipped in the extension) |
 
 ```
-tabback/
-├── manifest.json
-├── icons/
-│   ├── icon16.png
-│   ├── icon48.png
-│   └── icon128.png
-└── src/
-    ├── background.js   # Service worker — history tracking + hotkey handling
-    ├── popup.html      # Position in history + shortcuts
-    ├── popup.css
-    └── popup.js
+bun test scripts/               # behaviour tests
+bun scripts/release.ts build    # check the manifest and build the zip
+bun store/render.ts             # redraw the store images (needs Chrome)
 ```
 
-No build step. Load the repo root as an unpacked extension.
+Pull requests are welcome. Please keep the extension free of dependencies and build tools.
 
-## Contributing
+## Releasing
 
-PRs welcome. Keep it dependency-free and no build tooling — this should stay simple.
+```
+bun scripts/release.ts bump patch   # or minor / major: updates manifest.json, commits and tags
+git push --follow-tags              # tests, uploads, submits for review, creates a GitHub release
+gh workflow run release.yml         # read-only: shows what is published and what is in review
+```
+
+The release tool uploads the package only. Change the store text and images by hand in the developer dashboard, using the
+files in `store/`.
+
+No key is stored. GitHub Actions proves its identity to Google (Workload Identity Federation) and gets a 15-minute token.
+Google accepts only this repo, on `main` or a `v*` tag. The service account is listed under Account in the developer
+dashboard, and the repo variables `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID` hold the store IDs.
 
 ## License
 
 MIT
-
-## Releasing
-
-Releases go to the Chrome Web Store from GitHub Actions (`.github/workflows/release.yml`), via the Web Store API v2.
-
-```
-bun scripts/release.ts bump patch   # bumps manifest.json, commits, tags vX.Y.Z
-git push --follow-tags              # CI validates, zips, uploads, submits for review, cuts a GitHub release
-gh workflow run release.yml         # what the store has: published / in review (read-only)
-```
-
-`bun scripts/release.ts build` builds and validates the zip locally (also runs on every PR). The API can't speed up
-Google's review; it only removes the manual upload.
-
-There is no stored key. GitHub Actions proves its identity to Google (Workload Identity Federation) and gets a token that
-lasts 15 minutes. Google only accepts this repo, on `main` or a `v*` tag. The service account is listed in the developer
-dashboard under Account, and the store IDs are the repo variables `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`.

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TabBack",
   "version": "1.0.0",
-  "description": "Navigate backwards and forwards through your tab history with keyboard shortcuts.",
+  "description": "Jump back and forward between your recent tabs with one-handed keyboard shortcuts. No tracking, no page access.",
   "permissions": [
     "storage"
   ],

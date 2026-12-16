@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>TabBack store art</title>
+<!-- Source for the store images. Render with: bun store/render.ts -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=block">
+<style>
+:root{--blue:#2c5cf0;--deep:#1b3fb8;--night:#11131b;--panel:#1c1f2b;--raised:#2d3244;--mist:#a9b1cc;--green:#3ddc84}
+*{box-sizing:border-box;margin:0}
+body{width:100vw;height:100vh;overflow:hidden;position:relative;background:var(--blue);color:#fff;font:500 30px/1.35 'Instrument Sans',sans-serif}
+body>*{position:absolute}
+h1{font-size:72px;line-height:1.04;font-weight:700;letter-spacing:-.025em}
+.sub{color:#dfe7ff}
+svg{left:0;top:0;width:100%;height:100%;overflow:visible}
+.keys{display:flex;gap:12px;transform:translate(-50%,-50%)}
+.key{height:76px;min-width:76px;padding:0 22px;display:grid;place-items:center;border-radius:16px;background:#fff;color:var(--night);font-size:34px;font-weight:700;box-shadow:0 7px 0 #b9c8f7}
+.win{background:var(--night);border-radius:24px 24px 0 0;overflow:hidden}
+.strip{display:flex;gap:8px;padding:16px 20px 0;height:84px}
+.tab{flex:1;border-radius:16px 16px 0 0;padding:17px 20px;font-size:25px;line-height:34px;color:var(--mist);background:var(--panel);white-space:nowrap}
+.tab.on{background:var(--raised);color:#fff;box-shadow:inset 0 5px 0 var(--green)}
+.bar{height:74px;background:var(--raised);padding:13px 24px;display:flex;gap:20px;align-items:center}
+.bar i{flex:1;height:48px;border-radius:24px;background:var(--night)}
+.bar img{width:44px;height:44px}
+.row{display:flex;gap:24px;align-items:center;padding:20px 32px;border-bottom:2px solid #1d202c}
+.row b{width:44px;height:44px;border-radius:50%;background:#394059}.row i{height:16px;border-radius:8px;background:#394059}.row u{height:16px;border-radius:8px;background:#232736}
+.chip{height:92px;border-radius:20px;background:var(--night);color:#fff;display:grid;place-items:center;font-size:31px;font-weight:600}
+.chip.me{background:#fff;color:var(--night)}
+iframe{border:0;width:320px;height:312px;transform-origin:0 0;background:#0e0e10}
+</style>
+<body><script>
+const scene=new URLSearchParams(location.search).get('s')
+const out=[], add=h=>out.push(h), box=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`
+const text=(x,y,w,h1,sub,gap=20)=>add(`<div style="left:${x}px;top:${y}px;width:${w}px"><h1>${h1}</h1>${sub?`<p class="sub" style="margin-top:${gap}px">${sub}</p>`:''}</div>`)
+// A hop: curve from (x1,y1) to (x2,y2) with an arrowhead pointing down into the target.
+const hop=(x1,x2,y,lift,w,c='#fff')=>`<path d="M${x1} ${y} C${x1} ${y-lift} ${x2} ${y-lift} ${x2} ${y-w*1.6}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x2-w*1.9} ${y-w*2.1} L${x2} ${y} L${x2+w*1.9} ${y-w*2.1} Z" fill="${c}" stroke="${c}" stroke-width="${w*.6}" stroke-linejoin="round"/>`
+const keys=(x,y,list,z=1)=>add(`<div class="keys" style="left:${x}px;top:${y}px;zoom:${z}">${list.map(k=>`<div class="key">${k}</div>`).join('')}</div>`)
+const tabs=(names,on)=>`<div class="strip">${names.map((n,i)=>`<div class="tab ${i===on?'on':''}">${n}</div>`).join('')}</div>`
+const tile=(x,y,w,h,r,fill,extra='')=>`<path d="M${x} ${y+h} V${y+r} Q${x} ${y} ${x+r} ${y} H${x+w-r} Q${x+w} ${y} ${x+w} ${y+r} V${y+h} Z" fill="${fill}"/>${extra}`
+
+if(scene==='back'){
+  text(72,56,1136,'Back and forward, for your tabs','Press Alt+A to return to the tab you were just on. On a Mac, it’s Option+A.')
+  add(`<div class="win" style="${box(72,418,1136,382)}">${tabs(['Calendar','Inbox','Travel','Recipes','Budget','Music'],1)}
+    <div class="bar"><i></i><img src="../icons/icon128.png"></div>
+    ${[[190,520],[150,610],[220,440]].map(([a,b])=>`<div class="row"><b></b><i style="width:${a}px"></i><u style="width:${b}px"></u></div>`).join('')}</div>`)
+  add(`<svg>${hop(917,363,424,150,9)}</svg>`); keys(640,312,['Alt','A'])
+}
+if(scene==='recent'){
+  text(72,56,1136,'Your last 10 tabs, no repeats','Click a tab you’ve already used and it moves up to most recent.')
+  const W=212,G=19,X=72,at=i=>X+i*(W+G), row=(names,y)=>names.forEach((n,i)=>add(`<div class="chip ${n==='Inbox'?'me':''}" style="${box(at(i),y,W,92)}">${n}</div>`))
+  row(['Calendar','Inbox','Travel','Recipes','Budget'],330); row(['Calendar','Travel','Recipes','Budget','Inbox'],590)
+  const a=at(1)+W/2,b=at(4)+W/2
+  add(`<svg><path d="M${a} 434 C${a} 530 ${b} 480 ${b} 562" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M${b-17} 560 L${b} 580 L${b+17} 560 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>`)
+  add(`<p class="sub" style="left:72px;top:704px">Oldest</p><p class="sub" style="right:72px;top:704px">Most recent</p>`)
+}
+if(scene==='popup'){
+  text(72,150,500,'See where you are at a glance','Change the shortcuts whenever you like.<br><br>TabBack can’t read page titles or addresses, and makes no network requests.',28)
+  const z=1.9; add(`<div style="${box(600,104,320*z,312*z)}border-radius:26px;overflow:hidden;box-shadow:0 18px 0 var(--deep)"><iframe src="${new URLSearchParams(location.search).get('popup')}" style="transform:scale(${z})"></iframe></div>`)
+}
+if(scene==='tile'){ // 440x280, no text
+  add(`<svg>${[26,160,294].map((x,i)=>tile(x,170,120,110,18,i?'#11131b':'#fff')).join('')}${hop(354,86,160,132,15)}</svg>`)
+}
+if(scene==='marquee'){ // 1400x560
+  text(90,170,560,'TabBack','Back and forward, for your tabs',18)
+  add(`<svg>${[640,890,1140].map((x,i)=>tile(x,350,224,210,32,i?'#11131b':'#fff')).join('')}${hop(1252,752,332,250,26)}</svg>`)
+}
+if(scene==='icon'){ // 128x128: 96px square, 16px clear margin
+  document.body.style.background='transparent'
+  add(`<svg viewBox="0 0 128 128" style="width:128px;height:128px"><rect x="16" y="16" width="96" height="96" rx="22" fill="#2c5cf0"/><path d="M89 86 V67 C89 45 51 43 50 66" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M33 64 L50 86 L67 64 Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`)
+}
+document.body.insertAdjacentHTML('beforeend',out.join(''))
+</script>
