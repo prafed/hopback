@@ -87,12 +87,12 @@ Releases go to the Chrome Web Store from GitHub Actions (`.github/workflows/rele
 ```
 bun scripts/release.ts bump patch   # bumps manifest.json, commits, tags vX.Y.Z
 git push --follow-tags              # CI validates, zips, uploads, submits for review, cuts a GitHub release
-bun scripts/release.ts status       # what the store has: published / in review
+gh workflow run release.yml         # what the store has: published / in review (read-only)
 ```
 
 `bun scripts/release.ts build` builds and validates the zip locally (also runs on every PR). The API can't speed up
 Google's review; it only removes the manual upload.
 
-One-time setup: a Google Cloud service account with the Chrome Web Store API enabled, its email added in the developer
-dashboard (Account section), its JSON key in the repo secret `CWS_SERVICE_ACCOUNT_JSON`, and repo variables
-`CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`.
+There is no stored key. GitHub Actions proves its identity to Google (Workload Identity Federation) and gets a token that
+lasts 15 minutes. Google only accepts this repo, on `main` or a `v*` tag. The service account is listed in the developer
+dashboard under Account, and the store IDs are the repo variables `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`.

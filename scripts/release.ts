@@ -10,7 +10,7 @@
  *
  * Env for status/publish:
  *   CWS_PUBLISHER_ID, CWS_EXTENSION_ID
- *   CWS_SERVICE_ACCOUNT_JSON (service account key JSON)  — or CWS_ACCESS_TOKEN (pre-minted token)
+ *   CWS_ACCESS_TOKEN (short-lived token with the chromewebstore scope; CI mints one per run)
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,7 +18,6 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..");
 const DIST = join(ROOT, "dist");
 const API = "https://chromewebstore.googleapis.com";
-const SCOPE = "https://www.googleapis.com/auth/chromewebstore";
 const PACKAGE_PATHS = ["manifest.json", "LICENSE", "icons", "src"];
 
 type Manifest = Record<string, any> & { version: string };
@@ -136,37 +135,8 @@ function bump(level: string) {
 
 // ─── Chrome Web Store API ─────────────────────────────────────────────────────
 
-async function accessToken(): Promise<string> {
-  if (process.env.CWS_ACCESS_TOKEN) return process.env.CWS_ACCESS_TOKEN;
-  const raw = process.env.CWS_SERVICE_ACCOUNT_JSON;
-  if (!raw) fail("set CWS_SERVICE_ACCOUNT_JSON (service account key) or CWS_ACCESS_TOKEN");
-
-  const sa = JSON.parse(raw);
-  const aud: string = sa.token_uri ?? "https://oauth2.googleapis.com/token";
-  const now = Math.floor(Date.now() / 1000);
-  const b64u = (x: string | ArrayBuffer) =>
-    Buffer.from(typeof x === "string" ? x : new Uint8Array(x)).toString("base64url");
-  const unsigned =
-    b64u(JSON.stringify({ alg: "RS256", typ: "JWT" })) +
-    "." +
-    b64u(JSON.stringify({ iss: sa.client_email, scope: SCOPE, aud, iat: now, exp: now + 3600 }));
-  const der = Buffer.from(sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""), "base64");
-  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, [
-    "sign",
-  ]);
-  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
-
-  const res = await fetch(aud, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion: `${unsigned}.${b64u(sig)}`,
-    }),
-  });
-  const body = await res.json();
-  if (!res.ok || !body.access_token) fail(`token exchange failed (${res.status}): ${JSON.stringify(body)}`);
-  return body.access_token;
+function accessToken(): string {
+  return process.env.CWS_ACCESS_TOKEN || fail("set CWS_ACCESS_TOKEN (CI mints one per run, see .github/workflows/release.yml)");
 }
 
 function itemPath(): string {
@@ -193,7 +163,7 @@ function describe(rev: any): string {
 }
 
 async function status() {
-  const s = await fetchStatus(await accessToken());
+  const s = await fetchStatus(accessToken());
   console.log(`published: ${describe(s.publishedItemRevisionStatus)}`);
   console.log(`submitted: ${describe(s.submittedItemRevisionStatus)}`);
   if (s.lastAsyncUploadState) console.log(`last upload: ${s.lastAsyncUploadState}`);
@@ -205,7 +175,7 @@ async function publish(staged: boolean) {
   const { version } = readManifest();
   const zip = zipPath(version);
   if (!existsSync(zip)) fail(`${zip} not found — run build first`);
-  const token = await accessToken();
+  const token = accessToken();
 
   // Pre-flight: refuse anything the store would bounce, with a clearer message than the API gives.
   const s = await fetchStatus(token);
