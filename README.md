@@ -1,79 +1,73 @@
-# TabBack
+# Hopback
 
-A Chrome extension that gives you browser-style back/forward navigation for your tabs.
+Back and forward, for your tabs. Press `Alt+A` to return to the tab you were just on and `Alt+S` to go forward again.
 
-## What it does
+Hopback was called TabBack before version 1.1.0.
 
-Chrome doesn't have a concept of tab visit history — if you're deep in a multi-tab workflow and want to retrace your
-steps, you're out of luck. TabBack fixes that.
+**[Add to Chrome](https://chromewebstore.google.com/detail/hagdcmjkenmgcanhfondcknnkjlbngid)**
 
-It tracks the order you visit tabs and lets you navigate through that history with keyboard shortcuts, exactly like
-browser back/forward but for tabs.
+![Pressing Alt+A jumps from the Budget tab back to the Inbox tab](store/screenshot-1.png)
 
-## Behaviour
+## Shortcuts
 
-- History is per-window, up to 50 entries
-- Clicking a tab manually while mid-history truncates forward history and appends the new visit (same model as browser
-  navigation)
-- Hotkey navigation moves a pointer through history — it does not create new history entries
-- Closing a tab removes it from history; pointer adjusts accordingly
-- History is cleared when the browser closes (uses session storage)
+| Action  | Windows, Linux, ChromeOS | Mac        |
+| ------- | ------------------------ | ---------- |
+| Back    | `Alt+A`                  | `Option+A` |
+| Forward | `Alt+S`                  | `Option+S` |
 
-## Installation
+Both work with your left hand while the right stays on the mouse. To change them, click **Change shortcuts** in the popup
+or open `chrome://extensions/shortcuts`.
 
-### From Chrome Web Store
+## How it works
 
-_Coming soon._
+- Each window remembers its 10 most recently used tabs, and each tab appears once.
+- Clicking a tab that is already in the list moves it to the most recent spot.
+- The shortcuts move you through the list without changing its order.
+- If you go back and then click another tab, the tab you went back to counts as used. Pressing Back returns you to it.
+- Closing a tab removes it from the list. Closing Chrome clears everything.
 
-### Manual (Developer Mode)
+## Privacy
 
-1. Clone this repo
-2. Go to `chrome://extensions`
-3. Enable **Developer mode** (top right)
-4. Click **Load unpacked**
-5. Select the repo folder
+Hopback asks for one permission, `storage`, which keeps the list while Chrome is open. The list holds tab ID numbers only.
+Hopback can't read page titles or addresses, and it makes no network requests.
 
-## Keyboard Shortcuts
+## Run it from source
 
-Default bindings — designed to be used **one-handed** (left hand) while keeping your right hand on the mouse:
+1. Clone this repo.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and pick the repo folder.
 
-| Action           | Shortcut |
-| ---------------- | -------- |
-| Navigate Back    | `Alt+A`  |
-| Navigate Forward | `Alt+S`  |
+The extension is plain JavaScript with no dependencies and no build step. The scripts below need [Bun](https://bun.sh).
 
-`A` and `S` sit on the home row, reachable with no stretch.
-
-To change: open `chrome://extensions/shortcuts` or click the settings icon in the popup.
-
-## Permissions
-
-- `tabs` — required to detect tab switches and read tab titles/favicons for the popup
-- `storage` — persists history across service worker restarts within a session
-
-No network access. No data leaves your browser.
-
-## Development
+| Path                    | What it is                                                      |
+| ----------------------- | --------------------------------------------------------------- |
+| `src/background.js`     | The tab list and the shortcuts                                  |
+| `src/popup.*`           | The popup: your position in the list and your shortcuts         |
+| `scripts/`              | Tests and the release tool                                      |
+| `store/`                | Chrome Web Store text and images (not shipped in the extension) |
 
 ```
-tabback/
-├── manifest.json
-├── icons/
-│   ├── icon16.png
-│   ├── icon48.png
-│   └── icon128.png
-└── src/
-    ├── background.js   # Service worker — history tracking + hotkey handling
-    ├── popup.html
-    ├── popup.css
-    └── popup.js
+bun test scripts/               # behaviour tests
+bun scripts/release.ts build    # check the manifest and build the zip
+bun store/render.ts             # redraw the store images (needs Chrome)
 ```
 
-No build step. Load the repo root as an unpacked extension.
+Pull requests are welcome. Please keep the extension free of dependencies and build tools.
 
-## Contributing
+## Releasing
 
-PRs welcome. Keep it dependency-free and no build tooling — this should stay simple.
+```
+bun scripts/release.ts bump patch   # or minor / major: updates manifest.json, commits and tags
+git push --follow-tags              # tests, uploads, submits for review, creates a GitHub release
+gh workflow run release.yml         # read-only: shows what is published and what is in review
+```
+
+The release tool uploads the package only. Change the store text and images by hand in the developer dashboard, using the
+files in `store/`.
+
+No key is stored. GitHub Actions proves its identity to Google (Workload Identity Federation) and gets a 15-minute token.
+Google accepts only this repo, on `main` or a `v*` tag. The service account is listed under Account in the developer
+dashboard, and the repo variables `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID` hold the store IDs.
 
 ## License
 
