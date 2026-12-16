@@ -45,7 +45,7 @@ Default bindings — designed to be used **one-handed** (left hand) while keepin
 
 `S` and `D` sit on the home row, reachable with no stretch. On a Mac, `Alt` is the Option key.
 
-To change: open `chrome://extensions/shortcuts` or click the settings icon in the popup.
+To change: open `chrome://extensions/shortcuts` or click **Change shortcuts** in the popup.
 
 ## Permissions
 
