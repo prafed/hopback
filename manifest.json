@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Hopback: Back and Forward for Tabs",
   "short_name": "Hopback",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Jump back and forward between your recent tabs with one-handed keyboard shortcuts. No tracking, no page access.",
   "permissions": [
     "storage"
